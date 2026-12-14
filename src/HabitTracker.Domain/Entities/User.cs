@@ -1,11 +1,10 @@
+using Microsoft.AspNetCore.Identity;
+
 namespace HabitTracker.Domain.Entities;
 
-public class User
+public class ApplicationUser : IdentityUser<Guid>
 {
-    public Guid Id { get; set; }
-    public string Email { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
-    public string PasswordHash { get; set; } = string.Empty;
-    
+    public DateTime CreatedAt { get; set; }
     public ICollection<Habit> Habits { get; set; } = new List<Habit>();
 }
