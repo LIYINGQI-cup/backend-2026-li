@@ -31,6 +31,7 @@ public static class SeedData
         {
         var errors = string.Join("; ", result.Errors.Select(e => e.Description));
         throw new Exception($"Failed to create demo user: {errors}");
+           
         }
 
         var habit1Id = Guid.NewGuid();
