@@ -1,0 +1,39 @@
+@baseUrl = http://localhost:5213
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMTExMTExMS0xMTExLTExMTEtMTExMS0xMTExMTExMTExMTEiLCJlbWFpbCI6ImRlbW9AaGFiaXQubG9jYWwiLCJuYW1lIjoiVXBkYXRlZCBEZW1vIFVzZXIiLCJleHAiOjE3OTc0NTUzMDgsImlzcyI6IkhhYml0VHJhY2tlci5BcGkiLCJhdWQiOiJIYWJpdFRyYWNrZXIuQ2xpZW50In0.hBppgRXMjw_ltzlK3MH7X0I5PBxDO8zTAmKt1l1kSU8",  
+10  
+"expiresAt": "2026-12-16T21:08:28.1639986Z
+
+### 1. Register a new user
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "test@habit.local",
+  "password": "Test12345",
+  "name": "Test User"
+}
+
+### 2. Login as demo user
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "demo@habit.local",
+  "password": "Demo12345"
+}
+
+### 3. Get current user profile (paste token from login above)
+GET {{baseUrl}}/api/users/me
+Authorization: Bearer {{token}}
+
+### 4. Update profile name
+PUT {{baseUrl}}/api/users/me
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Updated Demo User"
+}
+
+### 5. Get profile without token (expect 401 ProblemDetails)
+GET {{baseUrl}}/api/users/me
