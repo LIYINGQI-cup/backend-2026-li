@@ -1,7 +1,5 @@
 @baseUrl = http://localhost:5213
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMTExMTExMS0xMTExLTExMTEtMTExMS0xMTExMTExMTExMTEiLCJlbWFpbCI6ImRlbW9AaGFiaXQubG9jYWwiLCJuYW1lIjoiVXBkYXRlZCBEZW1vIFVzZXIiLCJleHAiOjE3OTc0NTUzMDgsImlzcyI6IkhhYml0VHJhY2tlci5BcGkiLCJhdWQiOiJIYWJpdFRyYWNrZXIuQ2xpZW50In0.hBppgRXMjw_ltzlK3MH7X0I5PBxDO8zTAmKt1l1kSU8",  
-10  
-"expiresAt": "2026-12-16T21:08:28.1639986Z
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMTExMTExMS0xMTExLTExMTEtMTExMS0xMTExMTExMTExMTEiLCJlbWFpbCI6ImRlbW9AaGFiaXQubG9jYWwiLCJuYW1lIjoiVXBkYXRlZCBEZW1vIFVzZXIiLCJleHAiOjE3OTc1MTM5MjAsImlzcyI6IkhhYml0VHJhY2tlci5BcGkiLCJhdWQiOiJIYWJpdFRyYWNrZXIuQ2xpZW50In0.aE6CrJBH9B0O_nTH1kL2ptzmEQtpF6_gsBkhLVUXdqw
 
 ### 1. Register a new user
 POST {{baseUrl}}/api/auth/register
@@ -37,3 +35,37 @@ Content-Type: application/json
 
 ### 5. Get profile without token (expect 401 ProblemDetails)
 GET {{baseUrl}}/api/users/me
+
+### 6. Create habit (valid)
+POST {{baseUrl}}/api/habits
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Meditation",
+  "targetCount": 10
+}
+
+### 7. Create habit (invalid R1 - empty name)
+POST {{baseUrl}}/api/habits
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "",
+  "targetCount": 10
+}
+
+### 8. Create habit (invalid R1 - targetCount <= 0)
+POST {{baseUrl}}/api/habits
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Bad",
+  "targetCount": 0
+}
+
+### 9. Get all habits
+GET {{baseUrl}}/api/habits
+Authorization: Bearer {{token}}

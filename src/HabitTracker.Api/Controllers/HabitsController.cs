@@ -1,0 +1,76 @@
+using System.Security.Claims;
+using HabitTracker.Api.Dtos;
+using HabitTracker.Api.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace HabitTracker.Api.Controllers;
+
+[ApiController]
+[Route("api/habits")]
+[Authorize]
+public class HabitsController : ControllerBase
+{
+    private readonly IHabitService _habitService;
+
+    public HabitsController(IHabitService habitService)
+    {
+        _habitService = habitService;
+    }
+
+    private Guid GetUserId() => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+    [HttpGet]
+    public async Task<IActionResult> GetAll()
+    {
+        var result = await _habitService.GetAllAsync(GetUserId());
+        return Ok(result);
+    }
+
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetById(Guid id)
+    {
+        var result = await _habitService.GetByIdAsync(GetUserId(), id);
+        if (result is null) return NotFound();
+        return Ok(result);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Create([FromBody] CreateHabitRequest request)
+    {
+        try
+        {
+            var result = await _habitService.CreateAsync(GetUserId(), request);
+            return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+        }
+        catch (ArgumentException ex)
+        {
+            ModelState.AddModelError("validation", ex.Message);
+            return ValidationProblem(ModelState);
+        }
+    }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateHabitRequest request)
+    {
+        try
+        {
+            var result = await _habitService.UpdateAsync(GetUserId(), id, request);
+            if (result is null) return NotFound();
+            return Ok(result);
+        }
+        catch (ArgumentException ex)
+        {
+            ModelState.AddModelError("validation", ex.Message);
+            return ValidationProblem(ModelState);
+        }
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(Guid id)
+    {
+        var deleted = await _habitService.DeleteAsync(GetUserId(), id);
+        if (!deleted) return NotFound();
+        return NoContent();
+    }
+}
