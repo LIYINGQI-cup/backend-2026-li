@@ -14,13 +14,29 @@ public class HabitService : IHabitService
         _db = db;
     }
 
-    public async Task<List<HabitDto>> GetAllAsync(Guid userId)
+    public async Task<PagedResult<HabitDto>> GetAllAsync(Guid userId, int page, int pageSize)
     {
-        return await _db.Habits
-            .Where(h => h.UserId == userId)
+        if (page < 1) page = 1;
+        if (pageSize < 1) pageSize = 20;
+        if (pageSize > 100) throw new ArgumentException("pageSize must be <= 100.");
+
+        var query = _db.Habits.Where(h => h.UserId == userId);
+        var total = await query.CountAsync();
+
+        var items = await query
             .OrderBy(h => h.Name)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .Select(h => ToDto(h))
             .ToListAsync();
+
+        return new PagedResult<HabitDto>
+        {
+            Items = items,
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = total
+        };
     }
 
     public async Task<HabitDto?> GetByIdAsync(Guid userId, Guid id)

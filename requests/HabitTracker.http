@@ -1,5 +1,5 @@
 @baseUrl = http://localhost:5213
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMTExMTExMS0xMTExLTExMTEtMTExMS0xMTExMTExMTExMTEiLCJlbWFpbCI6ImRlbW9AaGFiaXQubG9jYWwiLCJuYW1lIjoiVXBkYXRlZCBEZW1vIFVzZXIiLCJleHAiOjE3OTc1OTcyNTUsImlzcyI6IkhhYml0VHJhY2tlci5BcGkiLCJhdWQiOiJIYWJpdFRyYWNrZXIuQ2xpZW50In0.tLYyXZbV64-RxWudYW31mz9glOPlQML3mStMu1xT2Xw
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMTExMTExMS0xMTExLTExMTEtMTExMS0xMTExMTExMTExMTEiLCJlbWFpbCI6ImRlbW9AaGFiaXQubG9jYWwiLCJuYW1lIjoiVXBkYXRlZCBEZW1vIFVzZXIiLCJleHAiOjE3OTc2MDg1ODksImlzcyI6IkhhYml0VHJhY2tlci5BcGkiLCJhdWQiOiJIYWJpdFRyYWNrZXIuQ2xpZW50In0.5LHeO72P3T5rIKmQ4N9pb7MxHG_00cMyDnuo63UN2Tw
 @token2 = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJlN2UzMjkzNi02MTU2LTQ3Y2ItYjBhZi1iN2RiOTllYmIyMzAiLCJlbWFpbCI6InRlc3RAaGFiaXQubG9jYWwiLCJuYW1lIjoiVGVzdCBVc2VyIiwiZXhwIjoxNzk3NTk3Mjg5LCJpc3MiOiJIYWJpdFRyYWNrZXIuQXBpIiwiYXVkIjoiSGFiaXRUcmFja2VyLkNsaWVudCJ9.kd8tS21DcDODxCSsqLba757ZepUAOMtDeObgOn9QS9s
 
 ### 1. Register a new user
@@ -102,3 +102,11 @@ Authorization: Bearer {{token}}
 
 ### 16. Archive without token (expect 401)
 PATCH {{baseUrl}}/api/habits/bc776323-e5d1-4b69-83dd-b25e77973a82/archive
+
+### 17. Get habits page 1 size 2
+GET {{baseUrl}}/api/habits?page=1&pageSize=2
+Authorization: Bearer {{token}}
+
+### 18. Get habits pageSize 200 (expect 400)
+GET {{baseUrl}}/api/habits?pageSize=200
+Authorization: Bearer {{token}}
