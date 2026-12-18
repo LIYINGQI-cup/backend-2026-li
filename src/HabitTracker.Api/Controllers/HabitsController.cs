@@ -21,10 +21,18 @@ public class HabitsController : ControllerBase
     private Guid GetUserId() => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     [HttpGet]
-    public async Task<IActionResult> GetAll()
+    public async Task<IActionResult> GetAll([FromQuery] int page = 1, [FromQuery] int pageSize = 20)
     {
-        var result = await _habitService.GetAllAsync(GetUserId());
-        return Ok(result);
+        try
+        {
+            var result = await _habitService.GetAllAsync(GetUserId(), page, pageSize);
+            return Ok(result);
+        }
+        catch (ArgumentException ex)
+        {
+            ModelState.AddModelError("validation", ex.Message);
+            return ValidationProblem(ModelState);
+        }
     }
 
     [HttpGet("{id}")]
