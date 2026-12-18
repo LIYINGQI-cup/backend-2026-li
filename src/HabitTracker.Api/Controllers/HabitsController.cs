@@ -30,9 +30,19 @@ public class HabitsController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(Guid id)
     {
-        var result = await _habitService.GetByIdAsync(GetUserId(), id);
-        if (result is null) return NotFound();
-        return Ok(result);
+        try
+        {
+            var result = await _habitService.GetByIdAsync(GetUserId(), id);
+            return Ok(result);
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Problem(title: "Forbidden", statusCode: 403);
+        }
     }
 
     [HttpPost]
@@ -59,6 +69,14 @@ public class HabitsController : ControllerBase
             if (result is null) return NotFound();
             return Ok(result);
         }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Problem(title: "Forbidden", statusCode: 403);
+        }
         catch (ArgumentException ex)
         {
             ModelState.AddModelError("validation", ex.Message);
@@ -69,8 +87,38 @@ public class HabitsController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var deleted = await _habitService.DeleteAsync(GetUserId(), id);
-        if (!deleted) return NotFound();
-        return NoContent();
+        try
+        {
+            var deleted = await _habitService.DeleteAsync(GetUserId(), id);
+            if (!deleted) return NotFound();
+            return NoContent();
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Problem(title: "Forbidden", statusCode: 403);
+        }
+    }
+
+    [HttpPatch("{id}/archive")]
+    public async Task<IActionResult> Archive(Guid id)
+    {
+        try
+        {
+            var result = await _habitService.ArchiveAsync(GetUserId(), id);
+            if (result is null) return NotFound();
+            return Ok(result);
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Problem(title: "Forbidden", statusCode: 403);
+        }
     }
 }

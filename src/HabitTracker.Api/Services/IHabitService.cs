@@ -9,4 +9,5 @@ public interface IHabitService
     Task<HabitDto> CreateAsync(Guid userId, CreateHabitRequest request);
     Task<HabitDto?> UpdateAsync(Guid userId, Guid id, UpdateHabitRequest request);
     Task<bool> DeleteAsync(Guid userId, Guid id);
+    Task<HabitDto?> ArchiveAsync(Guid userId, Guid id);
 }

@@ -25,15 +25,16 @@ public class HabitService : IHabitService
 
     public async Task<HabitDto?> GetByIdAsync(Guid userId, Guid id)
     {
-        var habit = await _db.Habits.FirstOrDefaultAsync(h => h.Id == id && h.UserId == userId);
-        return habit is null ? null : ToDto(habit);
+        var habit = await _db.Habits.FirstOrDefaultAsync(h => h.Id == id);
+        if (habit is null) throw new KeyNotFoundException();
+        if (habit.UserId != userId) throw new UnauthorizedAccessException();
+        return ToDto(habit);
     }
 
     public async Task<HabitDto> CreateAsync(Guid userId, CreateHabitRequest request)
     {
         if (string.IsNullOrWhiteSpace(request.Name))
             throw new ArgumentException("Habit name is required.");
-
         if (request.TargetCount <= 0)
             throw new ArgumentException("TargetCount must be greater than 0.");
 
@@ -55,30 +56,41 @@ public class HabitService : IHabitService
 
     public async Task<HabitDto?> UpdateAsync(Guid userId, Guid id, UpdateHabitRequest request)
     {
-        var habit = await _db.Habits.FirstOrDefaultAsync(h => h.Id == id && h.UserId == userId);
-        if (habit is null) return null;
+        var habit = await _db.Habits.FirstOrDefaultAsync(h => h.Id == id);
+        if (habit is null) throw new KeyNotFoundException();
+        if (habit.UserId != userId) throw new UnauthorizedAccessException();
 
         if (string.IsNullOrWhiteSpace(request.Name))
             throw new ArgumentException("Habit name is required.");
-
         if (request.TargetCount <= 0)
             throw new ArgumentException("TargetCount must be greater than 0.");
 
         habit.Name = request.Name.Trim();
         habit.TargetCount = request.TargetCount;
-
         await _db.SaveChangesAsync();
         return ToDto(habit);
     }
 
     public async Task<bool> DeleteAsync(Guid userId, Guid id)
     {
-        var habit = await _db.Habits.FirstOrDefaultAsync(h => h.Id == id && h.UserId == userId);
+        var habit = await _db.Habits.FirstOrDefaultAsync(h => h.Id == id);
         if (habit is null) return false;
+        if (habit.UserId != userId) throw new UnauthorizedAccessException();
 
         _db.Habits.Remove(habit);
         await _db.SaveChangesAsync();
         return true;
+    }
+
+    public async Task<HabitDto?> ArchiveAsync(Guid userId, Guid id)
+    {
+        var habit = await _db.Habits.FirstOrDefaultAsync(h => h.Id == id);
+        if (habit is null) return null;
+        if (habit.UserId != userId) throw new UnauthorizedAccessException();
+
+        habit.IsArchived = true;
+        await _db.SaveChangesAsync();
+        return ToDto(habit);
     }
 
     private static HabitDto ToDto(Habit h) => new()
