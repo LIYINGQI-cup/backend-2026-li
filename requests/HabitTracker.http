@@ -1,5 +1,6 @@
 @baseUrl = http://localhost:5213
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMTExMTExMS0xMTExLTExMTEtMTExMS0xMTExMTExMTExMTEiLCJlbWFpbCI6ImRlbW9AaGFiaXQubG9jYWwiLCJuYW1lIjoiVXBkYXRlZCBEZW1vIFVzZXIiLCJleHAiOjE3OTc1MTM5MjAsImlzcyI6IkhhYml0VHJhY2tlci5BcGkiLCJhdWQiOiJIYWJpdFRyYWNrZXIuQ2xpZW50In0.aE6CrJBH9B0O_nTH1kL2ptzmEQtpF6_gsBkhLVUXdqw
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMTExMTExMS0xMTExLTExMTEtMTExMS0xMTExMTExMTExMTEiLCJlbWFpbCI6ImRlbW9AaGFiaXQubG9jYWwiLCJuYW1lIjoiVXBkYXRlZCBEZW1vIFVzZXIiLCJleHAiOjE3OTc1OTcyNTUsImlzcyI6IkhhYml0VHJhY2tlci5BcGkiLCJhdWQiOiJIYWJpdFRyYWNrZXIuQ2xpZW50In0.tLYyXZbV64-RxWudYW31mz9glOPlQML3mStMu1xT2Xw
+@token2 = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJlN2UzMjkzNi02MTU2LTQ3Y2ItYjBhZi1iN2RiOTllYmIyMzAiLCJlbWFpbCI6InRlc3RAaGFiaXQubG9jYWwiLCJuYW1lIjoiVGVzdCBVc2VyIiwiZXhwIjoxNzk3NTk3Mjg5LCJpc3MiOiJIYWJpdFRyYWNrZXIuQXBpIiwiYXVkIjoiSGFiaXRUcmFja2VyLkNsaWVudCJ9.kd8tS21DcDODxCSsqLba757ZepUAOMtDeObgOn9QS9s
 
 ### 1. Register a new user
 POST {{baseUrl}}/api/auth/register
@@ -69,3 +70,35 @@ Content-Type: application/json
 ### 9. Get all habits
 GET {{baseUrl}}/api/habits
 Authorization: Bearer {{token}}
+
+### 10. Archive habit (own)
+PATCH {{baseUrl}}/api/habits/bc776323-e5d1-4b69-83dd-b25e77973a82/archive
+Authorization: Bearer {{token}}
+
+### 11. Get archived habit
+GET {{baseUrl}}/api/habits/bc776323-e5d1-4b69-83dd-b25e77973a82
+Authorization: Bearer {{token}}
+
+### 12. Login as test user
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@habit.local",
+  "password": "Test12345"
+}
+
+### 13. Cross-user GET habit (expect 403)
+GET {{baseUrl}}/api/habits/bc776323-e5d1-4b69-83dd-b25e77973a82
+Authorization: Bearer {{token2}}
+
+### 14. Cross-user archive habit (expect 403)
+PATCH {{baseUrl}}/api/habits/bc776323-e5d1-4b69-83dd-b25e77973a82/archive
+Authorization: Bearer {{token2}}
+
+### 15. Get non-existent habit (expect 404)
+GET {{baseUrl}}/api/habits/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{token}}
+
+### 16. Archive without token (expect 401)
+PATCH {{baseUrl}}/api/habits/bc776323-e5d1-4b69-83dd-b25e77973a82/archive
