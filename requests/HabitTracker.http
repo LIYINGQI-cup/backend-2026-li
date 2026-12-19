@@ -110,3 +110,51 @@ Authorization: Bearer {{token}}
 ### 18. Get habits pageSize 200 (expect 400)
 GET {{baseUrl}}/api/habits?pageSize=200
 Authorization: Bearer {{token}}
+
+### 20. Create habit log (valid, today) - expect 201
+POST {{baseUrl}}/api/habitlogs
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "habitId": "e40a49f4-cc3c-430f-a8c2-e760517b1a05",
+  "date": "2026-12-19",
+  "count": 8
+}
+
+### 21. Create habit log (R2 future date) - expect 400
+POST {{baseUrl}}/api/habitlogs
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "habitId": "e40a49f4-cc3c-430f-a8c2-e760517b1a05",
+  "date": "2026-12-31",
+  "count": 8
+}
+
+### 22. Create duplicate log (R5) - expect 409
+POST {{baseUrl}}/api/habitlogs
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "habitId": "e40a49f4-cc3c-430f-a8c2-e760517b1a05",
+  "date": "2026-12-19",
+  "count": 8
+}
+
+### 23. Create log on archived habit (R3) - expect 409
+POST {{baseUrl}}/api/habitlogs
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "habitId": "bc776323-e5d1-4b69-83dd-b25e77973a82",
+  "date": "2026-12-19",
+  "count": 1
+}
+
+### 24. Get logs for Drink 2L water
+GET {{baseUrl}}/api/habitlogs?habitId=e40a49f4-cc3c-430f-a8c2-e760517b1a05
+Authorization: Bearer {{token}}
