@@ -12,10 +12,12 @@ namespace HabitTracker.Api.Controllers;
 public class HabitsController : ControllerBase
 {
     private readonly IHabitService _habitService;
+    private readonly IStatisticsService _statisticsService;
 
-    public HabitsController(IHabitService habitService)
+    public HabitsController(IHabitService habitService, IStatisticsService statisticsService)
     {
         _habitService = habitService;
+        _statisticsService = statisticsService;
     }
 
     private Guid GetUserId() => Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -43,14 +45,8 @@ public class HabitsController : ControllerBase
             var result = await _habitService.GetByIdAsync(GetUserId(), id);
             return Ok(result);
         }
-        catch (KeyNotFoundException)
-        {
-            return NotFound();
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Problem(title: "Forbidden", statusCode: 403);
-        }
+        catch (KeyNotFoundException) { return NotFound(); }
+        catch (UnauthorizedAccessException) { return Problem(title: "Forbidden", statusCode: 403); }
     }
 
     [HttpPost]
@@ -77,14 +73,8 @@ public class HabitsController : ControllerBase
             if (result is null) return NotFound();
             return Ok(result);
         }
-        catch (KeyNotFoundException)
-        {
-            return NotFound();
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Problem(title: "Forbidden", statusCode: 403);
-        }
+        catch (KeyNotFoundException) { return NotFound(); }
+        catch (UnauthorizedAccessException) { return Problem(title: "Forbidden", statusCode: 403); }
         catch (ArgumentException ex)
         {
             ModelState.AddModelError("validation", ex.Message);
@@ -101,14 +91,8 @@ public class HabitsController : ControllerBase
             if (!deleted) return NotFound();
             return NoContent();
         }
-        catch (KeyNotFoundException)
-        {
-            return NotFound();
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Problem(title: "Forbidden", statusCode: 403);
-        }
+        catch (KeyNotFoundException) { return NotFound(); }
+        catch (UnauthorizedAccessException) { return Problem(title: "Forbidden", statusCode: 403); }
     }
 
     [HttpPatch("{id}/archive")]
@@ -120,13 +104,19 @@ public class HabitsController : ControllerBase
             if (result is null) return NotFound();
             return Ok(result);
         }
-        catch (KeyNotFoundException)
+        catch (KeyNotFoundException) { return NotFound(); }
+        catch (UnauthorizedAccessException) { return Problem(title: "Forbidden", statusCode: 403); }
+    }
+
+    [HttpGet("{id}/statistics")]
+    public async Task<IActionResult> GetStatistics(Guid id)
+    {
+        try
         {
-            return NotFound();
+            var result = await _statisticsService.GetHabitStatisticsAsync(GetUserId(), id);
+            return Ok(result);
         }
-        catch (UnauthorizedAccessException)
-        {
-            return Problem(title: "Forbidden", statusCode: 403);
-        }
+        catch (KeyNotFoundException) { return NotFound(); }
+        catch (UnauthorizedAccessException) { return Problem(title: "Forbidden", statusCode: 403); }
     }
 }

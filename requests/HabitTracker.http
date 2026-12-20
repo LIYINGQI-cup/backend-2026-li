@@ -158,3 +158,19 @@ Content-Type: application/json
 ### 24. Get logs for Drink 2L water
 GET {{baseUrl}}/api/habitlogs?habitId=e40a49f4-cc3c-430f-a8c2-e760517b1a05
 Authorization: Bearer {{token}}
+
+### 25. Get statistics for Drink 2L water
+GET {{baseUrl}}/api/habits/e40a49f4-cc3c-430f-a8c2-e760517b1a05/statistics
+Authorization: Bearer {{token}}
+
+### 26. Statistics for archived Meditation (own)
+GET {{baseUrl}}/api/habits/bc776323-e5d1-4b69-83dd-b25e77973a82/statistics
+Authorization: Bearer {{token}}
+
+### 27. Statistics cross-user (expect 403)
+GET {{baseUrl}}/api/habits/e40a49f4-cc3c-430f-a8c2-e760517b1a05/statistics
+Authorization: Bearer {{token2}}
+
+### 28. Statistics non-existent habit (expect 404)
+GET {{baseUrl}}/api/habits/00000000-0000-0000-0000-000000000000/statistics
+Authorization: Bearer {{token}}

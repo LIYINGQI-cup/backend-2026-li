@@ -28,14 +28,8 @@ public class HabitLogsController : ControllerBase
             var result = await _habitLogService.GetByHabitAsync(GetUserId(), habitId);
             return Ok(result);
         }
-        catch (KeyNotFoundException)
-        {
-            return NotFound();
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Problem(title: "Forbidden", statusCode: 403);
-        }
+        catch (KeyNotFoundException) { return NotFound(); }
+        catch (UnauthorizedAccessException) { return Problem(title: "Forbidden", statusCode: 403); }
     }
 
     [HttpGet("{id}")]
@@ -46,14 +40,8 @@ public class HabitLogsController : ControllerBase
             var result = await _habitLogService.GetByIdAsync(GetUserId(), id);
             return Ok(result);
         }
-        catch (KeyNotFoundException)
-        {
-            return NotFound();
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Problem(title: "Forbidden", statusCode: 403);
-        }
+        catch (KeyNotFoundException) { return NotFound(); }
+        catch (UnauthorizedAccessException) { return Problem(title: "Forbidden", statusCode: 403); }
     }
 
     [HttpPost]
@@ -64,14 +52,8 @@ public class HabitLogsController : ControllerBase
             var result = await _habitLogService.CreateAsync(GetUserId(), request);
             return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
         }
-        catch (KeyNotFoundException)
-        {
-            return NotFound();
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Problem(title: "Forbidden", statusCode: 403);
-        }
+        catch (KeyNotFoundException) { return NotFound(); }
+        catch (UnauthorizedAccessException) { return Problem(title: "Forbidden", statusCode: 403); }
         catch (ArgumentException ex)
         {
             ModelState.AddModelError("validation", ex.Message);
@@ -92,13 +74,7 @@ public class HabitLogsController : ControllerBase
             if (!deleted) return NotFound();
             return NoContent();
         }
-        catch (KeyNotFoundException)
-        {
-            return NotFound();
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Problem(title: "Forbidden", statusCode: 403);
-        }
+        catch (KeyNotFoundException) { return NotFound(); }
+        catch (UnauthorizedAccessException) { return Problem(title: "Forbidden", statusCode: 403); }
     }
 }

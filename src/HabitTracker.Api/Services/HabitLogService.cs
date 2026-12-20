@@ -29,7 +29,10 @@ public class HabitLogService : IHabitLogService
 
     public async Task<HabitLogDto?> GetByIdAsync(Guid userId, Guid id)
     {
-        var log = await _db.HabitLogs.Include(l => l.Habit).FirstOrDefaultAsync(l => l.Id == id);
+        var log = await _db.HabitLogs
+            .Include(l => l.Habit)
+            .FirstOrDefaultAsync(l => l.Id == id);
+
         if (log is null) throw new KeyNotFoundException();
         if (log.Habit.UserId != userId) throw new UnauthorizedAccessException();
 
@@ -42,6 +45,7 @@ public class HabitLogService : IHabitLogService
         if (habit is null) throw new KeyNotFoundException();
         if (habit.UserId != userId) throw new UnauthorizedAccessException();
 
+        // R3: archived habit cannot receive new logs
         if (habit.IsArchived)
             throw new InvalidOperationException("Cannot log an archived habit.");
 
@@ -54,7 +58,8 @@ public class HabitLogService : IHabitLogService
             throw new ArgumentException("Count must be greater than 0.");
 
         // R5: one log per habit per day
-        var exists = await _db.HabitLogs.AnyAsync(l => l.HabitId == request.HabitId && l.Date == request.Date);
+        var exists = await _db.HabitLogs
+            .AnyAsync(l => l.HabitId == request.HabitId && l.Date == request.Date);
         if (exists)
             throw new InvalidOperationException("A log for this date already exists.");
 
@@ -75,7 +80,10 @@ public class HabitLogService : IHabitLogService
 
     public async Task<bool> DeleteAsync(Guid userId, Guid id)
     {
-        var log = await _db.HabitLogs.Include(l => l.Habit).FirstOrDefaultAsync(l => l.Id == id);
+        var log = await _db.HabitLogs
+            .Include(l => l.Habit)
+            .FirstOrDefaultAsync(l => l.Id == id);
+
         if (log is null) return false;
         if (log.Habit.UserId != userId) throw new UnauthorizedAccessException();
 
